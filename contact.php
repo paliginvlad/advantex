@@ -6,44 +6,6 @@ if (isset($_GET['lang'])) {
     $lang = $_GET['lang'];
 }
 include 'includes/language.php';
-
-// Form processing
-$message_status = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_feedback'])) {
-    $name = trim($_POST['name'] ?? '');
-    $telephone = trim($_POST['telephone'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $message = trim($_POST['message'] ?? '');
-    
-    // Validate all fields are filled
-    if (empty($name) || empty($telephone) || empty($email) || empty($message)) {
-        $message_status = 'validation_error';
-    } else {
-        // For now, let's save to a local file since external MySQL connection isn't available in Replit
-        // This is a temporary solution until proper database connection is configured
-        $feedback_data = [
-            'timestamp' => date('Y-m-d H:i:s'),
-            'name' => $name,
-            'telephone' => $telephone,
-            'email' => $email,
-            'message' => $message
-        ];
-        
-        try {
-            // Save to a local CSV file for now
-            $csv_line = date('Y-m-d H:i:s') . ',' . 
-                       '"' . str_replace('"', '""', $name) . '",' . 
-                       '"' . str_replace('"', '""', $telephone) . '",' . 
-                       '"' . str_replace('"', '""', $email) . '",' . 
-                       '"' . str_replace('"', '""', $message) . '"' . "\n";
-            
-            file_put_contents('feedback_submissions.csv', $csv_line, FILE_APPEND | LOCK_EX);
-            $message_status = 'success';
-        } catch (Exception $e) {
-            $message_status = 'error';
-        }
-    }
-}
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo $lang; ?>">
@@ -99,47 +61,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_feedback'])) {
                                 <a href="https://www.instagram.com/advantex_jana?igsh=djJwdjd6bGNoZG03" target="_blank">Instagram</a>
                             </div>
                         </div>
-                    </div>
-                    <div class="feedback-form">
-                        <h3><?php echo $text['feedback_form']; ?></h3>
-                        
-                        <?php if ($message_status === 'success'): ?>
-                            <div style="background: #d4edda; color: #155724; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
-                                <?php echo $text['message_sent']; ?>
-                            </div>
-                        <?php elseif ($message_status === 'validation_error'): ?>
-                            <div style="background: #f8d7da; color: #721c24; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
-                                <?php echo $text['all_fields_required']; ?>
-                            </div>
-                        <?php elseif ($message_status === 'error'): ?>
-                            <div style="background: #f8d7da; color: #721c24; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
-                                <?php echo $text['message_error']; ?>
-                            </div>
-                        <?php endif; ?>
-                        
-                        <form method="POST" action="" style="display: flex; flex-direction: column; gap: 1rem;">
-                            <div>
-                                <label for="name" style="display: block; margin-bottom: 0.5rem; font-weight: 500;"><?php echo $text['name_field']; ?></label>
-                                <input type="text" id="name" name="name" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem;" value="<?php echo isset($_POST['name']) ? htmlspecialchars($_POST['name']) : ''; ?>">
-                            </div>
-                            
-                            <div>
-                                <label for="telephone" style="display: block; margin-bottom: 0.5rem; font-weight: 500;"><?php echo $text['phone_field']; ?></label>
-                                <input type="tel" id="telephone" name="telephone" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem;" value="<?php echo isset($_POST['telephone']) ? htmlspecialchars($_POST['telephone']) : ''; ?>">
-                            </div>
-                            
-                            <div>
-                                <label for="email" style="display: block; margin-bottom: 0.5rem; font-weight: 500;"><?php echo $text['email_field']; ?></label>
-                                <input type="email" id="email" name="email" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem;" value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>">
-                            </div>
-                            
-                            <div>
-                                <label for="message" style="display: block; margin-bottom: 0.5rem; font-weight: 500;"><?php echo $text['message_field']; ?></label>
-                                <textarea id="message" name="message" required rows="6" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; resize: vertical;"><?php echo isset($_POST['message']) ? htmlspecialchars($_POST['message']) : ''; ?></textarea>
-                            </div>
-                            
-                            <button type="submit" name="submit_feedback" style="background: #34495e; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; transition: background-color 0.3s;" onmouseover="this.style.background='#3498db'" onmouseout="this.style.background='#34495e'"><?php echo $text['send_message']; ?></button>
-                        </form>
                     </div>
                 </div>
             </div>
